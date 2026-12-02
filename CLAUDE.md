@@ -104,8 +104,8 @@ The visualizer's default term filter (`computeDefaultTerm()` in
 in `graph.json` with at least one section (falling back to the date rule
 only if no terms load). So once JHU publishes the next term's roster and
 the daily run scrapes it, the visualizer's landing view advances to that
-term automatically — e.g. Spring 2027 becomes the default in late October
-2026 even though `current_term()` still says Fall 2026 (which must stay
+term automatically — e.g. Spring becomes the default in late October
+even though `current_term()` still says Fall (which must stay
 current so the refresh keeps updating it).
 
 ## Architecture
@@ -182,8 +182,7 @@ single term, so there's no way to distinguish "can't combine in the same
 term" from any other relationship on it; rather than mislabel it as a
 generic exclusion, the field is dropped entirely.
 
-`EN.550.*` is the department's old numbering, from before it was renumbered
-to `EN.553.*`; it never appears as a scraped course, only as a stale
+`EN.550.*` is the department's retired numbering (now `EN.553.*`); it never appears as a scraped course, only as a stale
 reference inside another course's prerequisite data (JHU's own records
 still carry the old codes in a handful of spots). The renumbering only
 ever swapped the department prefix, not the course number, so most
@@ -259,7 +258,7 @@ Two outputs, both fully reproducible by re-running the script:
 ## docs/ (the visualizer)
 
 `docs/index.html` is a thin HTML shell — `docs/css/*.css` and
-`docs/js/*.js` hold the actual styling and logic. There is still no build
+`docs/js/*.js` hold the actual styling and logic. There is no build
 step: the CSS files are plain `<link>` stylesheets and the JS files are
 native ES modules (`docs/js/main.js` loaded via `<script type="module">`),
 so nothing needs `npm`/bundling to run — serving `docs/` over `http://`
