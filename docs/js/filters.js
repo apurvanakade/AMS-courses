@@ -11,7 +11,7 @@ import { computeDefaultTerm } from "./course-utils.js";
 import { relayout } from "./layout.js";
 import { centerOn } from "./camera.js";
 import { draw } from "./render.js";
-import { selectNode, deselect, refreshPanel } from "./panel.js";
+import { selectNode, deselect, clearSelection, refreshPanel } from "./panel.js";
 
 const statusEl = document.getElementById("status");
 const searchInput = document.getElementById("search");
@@ -69,7 +69,8 @@ function restoreFromParams(params) {
   // A focus= naming a course the URL's own filters hide (e.g. a merged
   // 4xy/6xy course under Undergraduate in a term only its 6xy runs) opens
   // nothing, matching applyFilters() closing the panel on such a course.
-  if (focusNode && focusNode.visible) { selectNode(focusNode); centerOn(focusNode, 1.6); }
+  // The search text isn't in the URL, so it doesn't count here.
+  if (focusNode && focusNode.passesFilters) { selectNode(focusNode); centerOn(focusNode, 1.6); }
   else deselect();
   draw();
 }
@@ -98,6 +99,7 @@ function applyFilters(pushHistory) {
     }
     // The free-text search below only dims/hides within the current view;
     // a selected course the other filters now hide closes the panel.
+    n.passesFilters = visible;
     if (n === store.selected && !visible) selectedFilteredOut = true;
     if (visible && q) {
       // Only instructors teaching the currently-selected term count — an
@@ -131,8 +133,7 @@ function applyFilters(pushHistory) {
   const shown = store.nodes.filter(n => n.visible).length;
   statusEl.textContent = `${shown} course${shown === 1 ? "" : "s"} · ${store.activeEdges.length} connection${store.activeEdges.length === 1 ? "" : "s"}`;
 
-  if (selectedFilteredOut) deselect();
-  else refreshPanel();
+  if (selectedFilteredOut) clearSelection();
 
   store.searchFocus = matchCount === 1 ? matchedNode : null;
   if (store.searchFocus) centerOn(store.searchFocus, 1.6);
@@ -157,6 +158,7 @@ function initFilterControls() {
     setTerm(e.target.value);
     relayout();
     applyFilters(true);
+    refreshPanel(); // the open course's code, level and sections depend on the term
   });
   const degreeChips = document.querySelectorAll("#degreeLegend .chip[data-degree]");
   degreeChips.forEach(chip => {

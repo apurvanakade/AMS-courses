@@ -236,8 +236,9 @@ applied by `setTerm()` in `docs/js/store.js`):
   merged.
 
 Node identity (`id`, URLs, edges) stays `EN.553.4xy/6xy` either way; only
-the displayed `label`, `col`, `degreeLevel` and `combined` change with the
-term. JHU's own `CrossListed` flag is
+the displayed `label`, `col`, `degreeLevel`, `levelText` (the half of the
+pair's combined level string matching the number shown) and `combined`
+change with the term. JHU's own `CrossListed` flag is
 not used anywhere: it is set on courses with no partner section that
 term (e.g. `EN.553.665` in Spring 2026) and unset on some pairs that run
 together, and it never names the partner.

@@ -35,17 +35,22 @@ export function degreeBucket(level) {
 // sections in `term`, it's shown as that number alone — e.g.
 // EN.553.465/665 is "EN.553.665" in the 600s, Graduate only, in a term
 // only EN.553.665 runs. When both run (or neither, so it's hidden by the
-// term filter anyway), it's the combined course in the 400s.
+// term filter anyway), it's the combined course in the 400s. `levelText`
+// is the registrar's level string to display: for a merged course shown as
+// one number, the half of its combined "… / …" level that matches that
+// number (falling back to the coarse bucket if no half does).
 export function termView(n, term) {
   if (n.merged) {
     const codes = [...new Set(n.sections.filter(s => s.term === term).map(s => s.offering_code))];
     if (codes.length === 1) {
       const col = levelDigit(codes[0]);
-      return { label: codes[0], col, degreeLevel: col === "6" ? "Graduate" : "Undergraduate", combined: false };
+      const degreeLevel = col === "6" ? "Graduate" : "Undergraduate";
+      const levelText = (n.level || "").split(" / ").find(lvl => degreeBucket(lvl) === degreeLevel) || degreeLevel;
+      return { label: codes[0], col, degreeLevel, levelText, combined: false };
     }
-    return { label: n.id, col: levelDigit(n.id), degreeLevel: null, combined: true };
+    return { label: n.id, col: levelDigit(n.id), degreeLevel: null, levelText: n.level, combined: true };
   }
-  return { label: n.id, col: levelDigit(n.id), degreeLevel: degreeBucket(n.level), combined: false };
+  return { label: n.id, col: levelDigit(n.id), degreeLevel: degreeBucket(n.level), levelText: n.level, combined: false };
 }
 
 // The earliest term (in our scraped window, Fall 2023 onward) a course

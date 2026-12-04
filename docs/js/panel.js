@@ -72,10 +72,17 @@ function renderTree(node, container) {
 }
 
 export function deselect() {
+  clearSelection();
+  onSelectionChange();
+}
+
+// Closes the panel without onSelectionChange(), for a caller that records
+// the URL itself (applyFilters() closing it on a course its filters hide,
+// so one filter change adds one history entry, not two).
+export function clearSelection() {
   panel.classList.remove("open");
   store.selected = null;
   resizeCanvas(); // closing the panel grows #canvasWrap back; see selectNode()
-  onSelectionChange();
   draw();
 }
 
@@ -91,7 +98,7 @@ export function selectNode(n) {
   draw();
 }
 
-// Re-renders the open panel for the current filters (its code, level and
+// Re-renders the open panel after a term change (its code, level and
 // sections depend on the selected term). Unlike selectNode(), it leaves
 // the selection — and so the URL and history — alone.
 export function refreshPanel() {
@@ -106,10 +113,9 @@ function renderPanel(n) {
 
   const meta = el("div", { class: "meta" });
   if (n.col) meta.appendChild(el("span", { text: LEVEL_LABEL[n.col] || n.col }));
-  // A merged course shown as one number this term (see termView()) gets
-  // that number's level, not the pair's combined "… / …" level string.
-  const level = n.merged && !n.combined ? n.degreeLevel : n.level;
-  if (level) meta.appendChild(el("span", { text: level }));
+  // levelText: for a merged course shown as one number this term, that
+  // number's half of the pair's combined "… / …" level (see termView()).
+  if (n.levelText) meta.appendChild(el("span", { text: n.levelText }));
   if (n.credits) meta.appendChild(el("span", { text: n.credits + " cr" }));
   if (n.department) meta.appendChild(el("span", { text: n.department.replace(/^EN |^AS /, "") }));
   const currentSections = (n.sections || []).filter(s => s.term === store.term);
