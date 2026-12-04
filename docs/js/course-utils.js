@@ -28,18 +28,24 @@ export function degreeBucket(level) {
   return "Undergraduate";
 }
 
-// Whether a course passes the Undergraduate/Graduate filter (`degree`, a
-// Set) in `term`. A merged 4xy/6xy course belongs to whichever levels
-// actually have sections that term: 4xy sections count as Undergraduate,
-// 6xy as Graduate, so EN.553.465/665 is hidden under Undergraduate in a
-// term only EN.553.665 runs. Stub/external courses (no level data) always
-// pass.
-export function matchesDegree(n, degree, term) {
+// How a course is shown in `term`: the code it's labeled with, its
+// column, its Undergraduate/Graduate level (null = passes either filter),
+// and whether it's drawn as a combined 4xy/6xy course. Only a merged
+// 4xy/6xy course varies by term: when just one of its two numbers has
+// sections in `term`, it's shown as that number alone — e.g.
+// EN.553.465/665 is "EN.553.665" in the 600s, Graduate only, in a term
+// only EN.553.665 runs. When both run (or neither, so it's hidden by the
+// term filter anyway), it's the combined course in the 400s.
+export function termView(n, term) {
   if (n.merged) {
-    return n.sections.some(s => s.term === term &&
-      degree.has(levelDigit(s.offering_code) === "6" ? "Graduate" : "Undergraduate"));
+    const codes = [...new Set(n.sections.filter(s => s.term === term).map(s => s.offering_code))];
+    if (codes.length === 1) {
+      const col = levelDigit(codes[0]);
+      return { label: codes[0], col, degreeLevel: col === "6" ? "Graduate" : "Undergraduate", combined: false };
+    }
+    return { label: n.id, col: levelDigit(n.id), degreeLevel: null, combined: true };
   }
-  return !n.degreeLevel || degree.has(n.degreeLevel);
+  return { label: n.id, col: levelDigit(n.id), degreeLevel: degreeBucket(n.level), combined: false };
 }
 
 // The earliest term (in our scraped window, Fall 2023 onward) a course

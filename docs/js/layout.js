@@ -9,7 +9,7 @@
 import { store } from "./store.js";
 import { ROW_HEIGHT, LEVEL_GAP, TITLE_MAX_CHARS, LABEL_FONT } from "./constants.js";
 import { fitToScreen } from "./camera.js";
-import { truncate, matchesDegree } from "./course-utils.js";
+import { truncate } from "./course-utils.js";
 
 // Courses to lay out under the current term/level/highlight/external-prereqs
 // filters — the same criteria applyFilters() uses to decide visibility,
@@ -20,7 +20,7 @@ import { truncate, matchesDegree } from "./course-utils.js";
 export function nodesForLayout() {
   return store.nodes.filter(n => {
     if (!store.showStubs && n.stub) return false;
-    if (!matchesDegree(n, store.degree, store.term)) return false;
+    if (n.degreeLevel && !store.degree.has(n.degreeLevel)) return false;
     if (!n.stub && !n.terms.includes(store.term)) return false;
     const isNew = n.firstTerm === store.term;
     const category = isNew ? "new" : n.seasonOnly ? "season" : "other";
@@ -66,7 +66,7 @@ export function layoutStatic(layoutNodes) {
     columns.get(n.col).push(n);
   }
   store.allLevels = Array.from(columns.keys()).sort((a, b) => Number(a) - Number(b));
-  for (const lvl of store.allLevels) columns.get(lvl).sort((a, b) => a.id.localeCompare(b.id));
+  for (const lvl of store.allLevels) columns.get(lvl).sort((a, b) => a.label.localeCompare(b.label));
 
   const neighbors = new Map();
   for (const n of layoutNodes) neighbors.set(n.id, []);
@@ -91,7 +91,7 @@ export function layoutStatic(layoutNodes) {
         const key = neigh.length ? neigh.reduce((s, m) => s + m._frac, 0) / neigh.length : n._frac;
         return { n, key };
       });
-      scored.sort((a, b) => a.key - b.key || a.n.id.localeCompare(b.n.id));
+      scored.sort((a, b) => a.key - b.key || a.n.label.localeCompare(b.n.label));
       columns.set(lvl, scored.map(s => s.n));
     }
     assignFractions();
@@ -132,7 +132,7 @@ export function layoutStatic(layoutNodes) {
   for (const lvl of store.allLevels) {
     const arr = columns.get(lvl);
     const widest = Math.max(...arr.map(n =>
-      textWidth(n.id) + (n.title ? 4 + textWidth(truncate(n.title, TITLE_MAX_CHARS)) : 0)));
+      textWidth(n.label) + (n.title ? 4 + textWidth(truncate(n.title, TITLE_MAX_CHARS)) : 0)));
     const width = 12 + widest + LEVEL_GAP;
     store.levelX[lvl] = { x0: x, x1: x + width };
     for (const n of arr) n.x = x;

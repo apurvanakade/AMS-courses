@@ -18,7 +18,7 @@ function nodeColor(n) {
   const dark = isDarkMode();
   const lightLo = dark ? 76 : 70; // lightness at the 100s (lightest)
   const lightHi = dark ? 46 : 32; // lightness at the 800s (darkest)
-  if (n.merged) {
+  if (n.combined) {
     // Merged 4xy/6xy courses have no single degree/column to ramp
     // lightness against — use the ramp's midpoint.
     const { h, s } = COMBINED_HUE;
@@ -165,10 +165,10 @@ export function draw() {
     ctx.font = LABEL_FONT;
     ctx.textBaseline = "middle";
     ctx.fillStyle = n === selected ? selColor : textColor;
-    ctx.fillText(n.id, n.x + n.r + 5, n.y);
+    ctx.fillText(n.label, n.x + n.r + 5, n.y);
 
     if (n.title) {
-      const codeWidth = ctx.measureText(n.id).width;
+      const codeWidth = ctx.measureText(n.label).width;
       ctx.fillStyle = secColor;
       ctx.fillText(truncate(n.title, TITLE_MAX_CHARS), n.x + n.r + 9 + codeWidth, n.y);
     }

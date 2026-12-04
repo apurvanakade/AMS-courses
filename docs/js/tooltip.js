@@ -10,7 +10,7 @@ export function initTooltip(tooltipEl, wrapEl) {
 export function showTooltip(n, px, py) {
   const rect = wrap.getBoundingClientRect();
   tooltip.innerHTML = "";
-  const code = document.createElement("div"); code.className = "t-code"; code.textContent = n.id;
+  const code = document.createElement("div"); code.className = "t-code"; code.textContent = n.label;
   tooltip.appendChild(code);
   if (n.title) {
     const title = document.createElement("div"); title.className = "t-title"; title.textContent = n.title;

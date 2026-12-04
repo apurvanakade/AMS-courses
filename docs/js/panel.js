@@ -35,7 +35,8 @@ function el(tag, props = {}, children = []) {
 
 function courseLink(code) {
   const n = store.nodeById.get(code);
-  const label = n && n.title ? `${code} — ${n.title}` : code;
+  const shown = n ? n.label : code;
+  const label = n && n.title ? `${shown} — ${n.title}` : shown;
   const a = el("a", { class: "course-link", text: label });
   a.addEventListener("click", () => { if (n) selectNode(n); });
   return a;
@@ -85,27 +86,39 @@ export function selectNode(n) {
   if (!wasOpen) resizeCanvas(); // opening the panel shrinks #canvasWrap via flexbox;
                                  // the canvas's pixel size only updates on a real window
                                  // resize otherwise, so it would keep covering the panel
+  renderPanel(n);
+  onSelectionChange();
+  draw();
+}
+
+// Re-renders the open panel for the current filters (its code, level and
+// sections depend on the selected term). Unlike selectNode(), it leaves
+// the selection — and so the URL and history — alone.
+export function refreshPanel() {
+  if (store.selected) renderPanel(store.selected);
+}
+
+function renderPanel(n) {
   panelBody.innerHTML = "";
 
-  panelBody.appendChild(el("div", { class: "code", text: n.id }));
+  panelBody.appendChild(el("div", { class: "code", text: n.label }));
   panelBody.appendChild(el("div", { class: "title", text: n.title || (n.stub ? "Referenced course (outside AMS scrape scope)" : "") }));
 
   const meta = el("div", { class: "meta" });
   if (n.col) meta.appendChild(el("span", { text: LEVEL_LABEL[n.col] || n.col }));
-  if (n.level) meta.appendChild(el("span", { text: n.level }));
+  // A merged course shown as one number this term (see termView()) gets
+  // that number's level, not the pair's combined "… / …" level string.
+  const level = n.merged && !n.combined ? n.degreeLevel : n.level;
+  if (level) meta.appendChild(el("span", { text: level }));
   if (n.credits) meta.appendChild(el("span", { text: n.credits + " cr" }));
   if (n.department) meta.appendChild(el("span", { text: n.department.replace(/^EN |^AS /, "") }));
   const currentSections = (n.sections || []).filter(s => s.term === store.term);
   // Cross-listing is derived from what actually runs this term, not JHU's
   // own CrossListed flag (set on courses with no partner section, and
   // unset on some that have one). Only a merged 4xy/6xy node has a known
-  // partner: badge it when both numbers have sections this term, and name
-  // the one number otherwise.
-  if (n.merged) {
-    const nums = [...new Set(currentSections.map(s => s.offering_code.split(".").pop()))].sort();
-    if (nums.length > 1) meta.appendChild(el("span", { text: `Cross-listed ${nums.join("/")}` }));
-    else if (nums.length === 1) meta.appendChild(el("span", { text: `Offered as ${nums[0]} only` }));
-  }
+  // partner: badge it when both numbers have sections this term. When only
+  // one does, the node is shown as that number alone (see termView()).
+  if (n.combined) meta.appendChild(el("span", { text: `Cross-listed ${n.id.split(".").pop()}` }));
   const isNew = n.firstTerm === store.term;
   if (n.seasonOnly && !isNew) meta.appendChild(el("span", { text: `${n.seasonOnly} only` }));
   if (isNew) meta.appendChild(el("span", { text: "New this term" }));
@@ -126,8 +139,9 @@ export function selectNode(n) {
       // A merged 4xy/6xy course's sections come from two different course
       // codes (see build_database.py's merge_grad_undergrad_pairs()) — tag
       // each section with the short number (e.g. "420") it was scraped
-      // under so grad/undergrad sections stay distinguishable.
-      const secLabel = n.merged
+      // under so grad/undergrad sections stay distinguishable. Only needed
+      // when both numbers run this term.
+      const secLabel = n.combined
         ? `${s.offering_code.split(".").pop()}-${s.section || ""}`
         : (s.section || "");
       row.appendChild(el("td", { class: "section-term", text: secLabel }));
@@ -183,9 +197,6 @@ export function selectNode(n) {
     const sorted = [...otherTerms].sort((a, b) => termKey(b) - termKey(a));
     panelBody.appendChild(el("div", { class: "termlist", text: sorted.join(", ") }));
   }
-
-  onSelectionChange();
-  draw();
 }
 
 // Drag the panel's left edge to resize it — the canvas shrinks/grows to

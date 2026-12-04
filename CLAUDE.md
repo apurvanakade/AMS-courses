@@ -222,15 +222,22 @@ nothing but a mutual "can't take both" exclusion.
 (`EN.553.4xy/6xy`), combining every field losslessly and remapping every
 course's prerequisite references — not just the pair's own — from the two
 old codes to the merged one. The merged node carries `is_merged`/`merged`
-(SQLite column and graph node field respectively), passes the
-visualizer's Undergraduate/Graduate filter only for the levels whose
-number has sections in the selected term (4xy = Undergraduate, 6xy =
-Graduate; `matchesDegree()` in `docs/js/course-utils.js`), and shares the 400s
-column with the handful of 400-level courses that had no matching 6xy
-cross-listing to merge with (see `levelDigit()` in
-`docs/js/course-utils.js`). Its detail panel shows "Cross-listed 4xy/6xy"
-only when both numbers have sections in the selected term, and "Offered
-as 6xy only" (or 4xy) when just one does. JHU's own `CrossListed` flag is
+(SQLite column and graph node field respectively). In the visualizer it
+depends on the selected term (`termView()` in `docs/js/course-utils.js`,
+applied by `setTerm()` in `docs/js/store.js`):
+
+- Both numbers have sections that term: shown as `EN.553.4xy/6xy` in a
+  combined color, visible under either Undergraduate or Graduate,
+  sharing the 400s column with the handful of 400-level courses that had
+  no matching 6xy cross-listing to merge with, and badged "Cross-listed
+  4xy/6xy" in the detail panel.
+- Only one number has sections: shown as that number alone (e.g.
+  `EN.553.665`), in its own column, level, and color, as if it were never
+  merged.
+
+Node identity (`id`, URLs, edges) stays `EN.553.4xy/6xy` either way; only
+the displayed `label`, `col`, `degreeLevel` and `combined` change with the
+term. JHU's own `CrossListed` flag is
 not used anywhere: it is set on courses with no partner section that
 term (e.g. `EN.553.665` in Spring 2026) and unset on some pairs that run
 together, and it never names the partner.
@@ -280,11 +287,13 @@ so nothing needs `npm`/bundling to run — serving `docs/` over `http://`
 - `docs/css/loading.css` — the loading/error states shown over the canvas.
 - `docs/css/mobile-warning.css` — the one-time small-screen notice.
 - `docs/js/constants.js` / `course-utils.js` — static lookup tables and pure
-  term/course-code/level-filter/label-text helpers with no shared state.
+  term/course-code/label-text helpers with no shared state, including
+  `termView()`, a course's per-term label/column/level.
 - `docs/js/store.js` — the one shared mutable state object (loaded graph,
   camera, current filters, hover/selection/search focus) that every other
   module reads and writes through, plus `buildFromGraph()` which populates
-  it from a freshly-fetched `graph.json`.
+  it from a freshly-fetched `graph.json`, and `setTerm()`, the one way
+  the selected term changes (it re-applies every course's `termView()`).
 - `docs/js/layout.js` — the static layered layout (see below).
 - `docs/js/camera.js` — pan/zoom/resize and the canvas pointer/wheel wiring.
 - `docs/js/render.js` — `draw()`, the only thing that touches the canvas

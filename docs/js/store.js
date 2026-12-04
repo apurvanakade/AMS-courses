@@ -3,7 +3,7 @@
 // other module reads and writes through this object rather than holding
 // its own copy, so there is one source of truth for "what's on screen".
 
-import { levelDigit, degreeBucket, firstTermOf, seasonOnlyOf, termKey, computeDefaultTerm } from "./course-utils.js";
+import { firstTermOf, seasonOnlyOf, termKey, computeDefaultTerm, termView } from "./course-utils.js";
 
 export const store = {
   nodeById: new Map(),
@@ -41,11 +41,11 @@ export function buildFromGraph(g) {
   store.nodeById = new Map();
   store.nodes = g.nodes.map(n => ({
     ...n,
-    col: levelDigit(n.id),          // course-number column, e.g. "4" for the 400s
-    // degreeLevel is null (rather than degreeBucket(n.level)) for a merged
-    // 4xy/6xy course: its level depends on which of its two numbers run in
-    // the selected term (see matchesDegree() in course-utils.js).
-    degreeLevel: n.merged ? null : degreeBucket(n.level),
+    // label (code shown), col (course-number column, e.g. "4" for the
+    // 400s), degreeLevel ('Undergraduate' | 'Graduate' | null = passes
+    // either) and combined (drawn as a merged 4xy/6xy course) depend on
+    // the selected term for a merged course; setTerm() fills them in.
+    label: n.id, col: null, degreeLevel: null, combined: false,
     firstTerm: firstTermOf(n),      // earliest term on record, or null for stubs
     seasonOnly: seasonOnlyOf(n),    // 'Fall' | 'Spring' | null (offered in both, or a stub)
     x: 0, y: 0, r: 4,
@@ -57,4 +57,11 @@ export function buildFromGraph(g) {
     .map(e => ({ ...e, source: store.nodeById.get(e.source), target: store.nodeById.get(e.target) }));
 
   store.allTerms = Array.from(new Set(store.nodes.flatMap(n => n.terms))).sort((a, b) => termKey(a) - termKey(b));
+}
+
+// Selects `term` and updates each course's per-term view (see termView()
+// in course-utils.js). Every change of store.term goes through here.
+export function setTerm(term) {
+  store.term = term;
+  for (const n of store.nodes) Object.assign(n, termView(n, term));
 }

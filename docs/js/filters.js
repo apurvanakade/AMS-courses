@@ -6,12 +6,12 @@
 // back/forward buttons all restore the same view. Hover and in-progress
 // search text are deliberately excluded: too transient to belong in history.
 
-import { store } from "./store.js";
-import { computeDefaultTerm, matchesDegree } from "./course-utils.js";
+import { store, setTerm } from "./store.js";
+import { computeDefaultTerm } from "./course-utils.js";
 import { relayout } from "./layout.js";
 import { centerOn } from "./camera.js";
 import { draw } from "./render.js";
-import { selectNode, deselect } from "./panel.js";
+import { selectNode, deselect, refreshPanel } from "./panel.js";
 
 const statusEl = document.getElementById("status");
 const searchInput = document.getElementById("search");
@@ -45,7 +45,7 @@ function restoreFromParams(params) {
   const highlight = params.get("highlight");
   store.highlight = new Set(highlight ? highlight.split(",").filter(Boolean) : ["new", "season", "other"]);
   const term = params.get("term");
-  store.term = store.allTerms.includes(term) ? term : computeDefaultTerm(store.allTerms);
+  setTerm(store.allTerms.includes(term) ? term : computeDefaultTerm(store.allTerms));
   store.showStubs = params.get("external") === "1";
 
   document.querySelectorAll("#degreeLegend .chip[data-degree]").forEach(chip => {
@@ -81,7 +81,10 @@ function applyFilters(pushHistory) {
   for (const n of store.nodes) {
     let visible = true;
     if (!store.showStubs && n.stub) visible = false;
-    if (visible && !matchesDegree(n, store.degree, store.term)) visible = false;
+    // n.degreeLevel is null for stub/external courses (no registrar level
+    // data) and for a merged 4xy/6xy course whose two numbers both run this
+    // term (see termView() in course-utils.js) — both pass either level.
+    if (visible && n.degreeLevel && !store.degree.has(n.degreeLevel)) visible = false;
     // n.terms is always empty for stub/external courses (no term data of
     // their own); exempt them here too, matching nodesForLayout().
     if (visible && !n.stub && !n.terms.includes(store.term)) visible = false;
@@ -103,7 +106,7 @@ function applyFilters(pushHistory) {
       const instructors = n.sections
         ? n.sections.filter(s => s.term === store.term).flatMap(s => s.instructors || [])
         : [];
-      const hay = (n.id + " " + (n.title || "") + " " + (n.description || "") + " " + instructors.join(" ")).toLowerCase();
+      const hay = (n.label + " " + (n.title || "") + " " + (n.description || "") + " " + instructors.join(" ")).toLowerCase();
       visible = hay.includes(q);
     }
     n.visible = visible;
@@ -129,6 +132,7 @@ function applyFilters(pushHistory) {
   statusEl.textContent = `${shown} course${shown === 1 ? "" : "s"} · ${store.activeEdges.length} connection${store.activeEdges.length === 1 ? "" : "s"}`;
 
   if (selectedFilteredOut) deselect();
+  else refreshPanel();
 
   store.searchFocus = matchCount === 1 ? matchedNode : null;
   if (store.searchFocus) centerOn(store.searchFocus, 1.6);
@@ -150,7 +154,7 @@ function initFilterControls() {
     searchInput.focus();
   });
   termSelect.addEventListener("change", e => {
-    store.term = e.target.value;
+    setTerm(e.target.value);
     relayout();
     applyFilters(true);
   });
