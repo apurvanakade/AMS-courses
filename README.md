@@ -157,7 +157,7 @@ added, removed, or its imports change.
 ```mermaid
 graph TD
     main["main.js<br/>Entry point — wires modules, fetches graph.json"]
-    store["store.js<br/>Shared mutable app state + buildFromGraph()"]
+    store["store.js<br/>Shared mutable app state + buildFromGraph(), setTerm()"]
     render["render.js<br/>draw() — the only module touching the canvas ctx"]
     theme["theme.js<br/>Reads CSS custom properties; theme-toggle button"]
     ribbon["ribbon.js<br/>Collapse/expand toggle for header + filters ribbon"]
@@ -167,7 +167,7 @@ graph TD
     filters["filters.js<br/>Filter state, URL round-trip, filter controls DOM"]
     layout["layout.js<br/>Static layered layout (barycenter order, connection-based y, label-sized columns)"]
     mobileWarning["mobile-warning.js<br/>One-time small-screen notice"]
-    courseUtils["course-utils.js<br/>Pure term/course-code/label-text helpers"]
+    courseUtils["course-utils.js<br/>Pure term/course-code/label-text helpers + termView()"]
     constants["constants.js<br/>Static lookup tables"]
 
     main --> store

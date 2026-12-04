@@ -23,7 +23,8 @@ export const DEGREE_HUE = {
   Graduate:      { h: 152, s: 45 }, // teal-green
 };
 
-// Merged 4xy/6xy undergrad/grad courses (node.merged — see
+// Merged 4xy/6xy undergrad/grad courses whose two numbers both run in the
+// selected term (node.combined — see termView() in course-utils.js and
 // merge_grad_undergrad_pairs() in build_database.py) belong to both
 // degrees at once, so they're colored as a blend of both hues rather than
 // either alone.

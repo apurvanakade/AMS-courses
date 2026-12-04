@@ -6,12 +6,12 @@
 // back/forward buttons all restore the same view. Hover and in-progress
 // search text are deliberately excluded: too transient to belong in history.
 
-import { store } from "./store.js";
+import { store, setTerm } from "./store.js";
 import { computeDefaultTerm } from "./course-utils.js";
 import { relayout } from "./layout.js";
 import { centerOn } from "./camera.js";
 import { draw } from "./render.js";
-import { selectNode, deselect } from "./panel.js";
+import { selectNode, deselect, clearSelection, refreshPanel } from "./panel.js";
 
 const statusEl = document.getElementById("status");
 const searchInput = document.getElementById("search");
@@ -45,7 +45,7 @@ function restoreFromParams(params) {
   const highlight = params.get("highlight");
   store.highlight = new Set(highlight ? highlight.split(",").filter(Boolean) : ["new", "season", "other"]);
   const term = params.get("term");
-  store.term = store.allTerms.includes(term) ? term : computeDefaultTerm(store.allTerms);
+  setTerm(store.allTerms.includes(term) ? term : computeDefaultTerm(store.allTerms));
   store.showStubs = params.get("external") === "1";
 
   document.querySelectorAll("#degreeLegend .chip[data-degree]").forEach(chip => {
@@ -66,7 +66,11 @@ function restoreFromParams(params) {
   applyFilters(false);
 
   const focusNode = store.nodeById.get(params.get("focus"));
-  if (focusNode) { selectNode(focusNode); centerOn(focusNode, 1.6); }
+  // A focus= naming a course the URL's own filters hide (e.g. a merged
+  // 4xy/6xy course under Undergraduate in a term only its 6xy runs) opens
+  // nothing, matching applyFilters() closing the panel on such a course.
+  // The search text isn't in the URL, so it doesn't count here.
+  if (focusNode && focusNode.passesFilters) { selectNode(focusNode); centerOn(focusNode, 1.6); }
   else deselect();
   draw();
 }
@@ -74,12 +78,13 @@ function restoreFromParams(params) {
 function applyFilters(pushHistory) {
   const q = store.search.trim().toLowerCase();
   let matchedNode = null, matchCount = 0;
+  let selectedFilteredOut = false;
   for (const n of store.nodes) {
     let visible = true;
     if (!store.showStubs && n.stub) visible = false;
     // n.degreeLevel is null for stub/external courses (no registrar level
-    // data) — exempt them from this filter rather than hiding them
-    // whenever any box is unchecked.
+    // data) and for a merged 4xy/6xy course whose two numbers both run this
+    // term (see termView() in course-utils.js) — both pass either level.
     if (visible && n.degreeLevel && !store.degree.has(n.degreeLevel)) visible = false;
     // n.terms is always empty for stub/external courses (no term data of
     // their own); exempt them here too, matching nodesForLayout().
@@ -92,6 +97,10 @@ function applyFilters(pushHistory) {
       const category = isNew ? "new" : n.seasonOnly ? "season" : "other";
       if (!store.highlight.has(category)) visible = false;
     }
+    // The free-text search below only dims/hides within the current view;
+    // a selected course the other filters now hide closes the panel.
+    n.passesFilters = visible;
+    if (n === store.selected && !visible) selectedFilteredOut = true;
     if (visible && q) {
       // Only instructors teaching the currently-selected term count — an
       // instructor who taught this course in some other term shouldn't
@@ -99,7 +108,7 @@ function applyFilters(pushHistory) {
       const instructors = n.sections
         ? n.sections.filter(s => s.term === store.term).flatMap(s => s.instructors || [])
         : [];
-      const hay = (n.id + " " + (n.title || "") + " " + (n.description || "") + " " + instructors.join(" ")).toLowerCase();
+      const hay = (n.label + " " + (n.title || "") + " " + (n.description || "") + " " + instructors.join(" ")).toLowerCase();
       visible = hay.includes(q);
     }
     n.visible = visible;
@@ -124,6 +133,8 @@ function applyFilters(pushHistory) {
   const shown = store.nodes.filter(n => n.visible).length;
   statusEl.textContent = `${shown} course${shown === 1 ? "" : "s"} · ${store.activeEdges.length} connection${store.activeEdges.length === 1 ? "" : "s"}`;
 
+  if (selectedFilteredOut) clearSelection();
+
   store.searchFocus = matchCount === 1 ? matchedNode : null;
   if (store.searchFocus) centerOn(store.searchFocus, 1.6);
   syncURL(!!pushHistory);
@@ -144,9 +155,10 @@ function initFilterControls() {
     searchInput.focus();
   });
   termSelect.addEventListener("change", e => {
-    store.term = e.target.value;
+    setTerm(e.target.value);
     relayout();
     applyFilters(true);
+    refreshPanel(); // the open course's code, level and sections depend on the term
   });
   const degreeChips = document.querySelectorAll("#degreeLegend .chip[data-degree]");
   degreeChips.forEach(chip => {
