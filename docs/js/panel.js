@@ -95,13 +95,22 @@ export function selectNode(n) {
   if (n.level) meta.appendChild(el("span", { text: n.level }));
   if (n.credits) meta.appendChild(el("span", { text: n.credits + " cr" }));
   if (n.department) meta.appendChild(el("span", { text: n.department.replace(/^EN |^AS /, "") }));
-  if (n.cross_listed) meta.appendChild(el("span", { text: "Cross-listed" }));
+  const currentSections = (n.sections || []).filter(s => s.term === store.term);
+  // Cross-listing is derived from what actually runs this term, not JHU's
+  // own CrossListed flag (set on courses with no partner section, and
+  // unset on some that have one). Only a merged 4xy/6xy node has a known
+  // partner: badge it when both numbers have sections this term, and name
+  // the one number otherwise.
+  if (n.merged) {
+    const nums = [...new Set(currentSections.map(s => s.offering_code.split(".").pop()))].sort();
+    if (nums.length > 1) meta.appendChild(el("span", { text: `Cross-listed ${nums.join("/")}` }));
+    else if (nums.length === 1) meta.appendChild(el("span", { text: `Offered as ${nums[0]} only` }));
+  }
   const isNew = n.firstTerm === store.term;
   if (n.seasonOnly && !isNew) meta.appendChild(el("span", { text: `${n.seasonOnly} only` }));
   if (isNew) meta.appendChild(el("span", { text: "New this term" }));
   panelBody.appendChild(meta);
 
-  const currentSections = (n.sections || []).filter(s => s.term === store.term);
   if (currentSections.length) {
     panelBody.appendChild(el("h3", { text: `Sections — ${store.term}` }));
     const table = el("table", { class: "sections" });

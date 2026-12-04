@@ -226,7 +226,12 @@ old codes to the merged one. The merged node carries `is_merged`/`merged`
 of the visualizer's Undergraduate/Graduate filter, and shares the 400s
 column with the handful of 400-level courses that had no matching 6xy
 cross-listing to merge with (see `levelDigit()` in
-`docs/js/course-utils.js`).
+`docs/js/course-utils.js`). Its detail panel shows "Cross-listed 4xy/6xy"
+only when both numbers have sections in the selected term, and "Offered
+as 6xy only" (or 4xy) when just one does. JHU's own `CrossListed` flag is
+not used anywhere: it is set on courses with no partner section that
+term (e.g. `EN.553.665` in Spring 2026) and unset on some pairs that run
+together, and it never names the partner.
 
 Two outputs, both fully reproducible by re-running the script:
 - `db/courses.db` (SQLite, gitignored) — the queryable source of truth,

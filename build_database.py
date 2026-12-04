@@ -301,7 +301,7 @@ def build_courses(term_files: list[tuple[str, list[dict]]]) -> tuple[dict[str, d
     by_code: dict[str, dict] = defaultdict(lambda: {
         "titles": [], "descriptions": [], "departments": [], "schools": [],
         "levels": [], "credits": [], "all_departments": set(),
-        "areas": set(), "pos_tags": set(), "cross_listed": set(),
+        "areas": set(), "pos_tags": set(),
         "terms": set(),
         "sections": [],     # list of (offering_code, term, section, instructors,
                             #           syllabus_url, max_seats, seats_available,
@@ -324,7 +324,6 @@ def build_courses(term_files: list[tuple[str, list[dict]]]) -> tuple[dict[str, d
             row["credits"].append(rec.get("Credits"))
             row["all_departments"].update(rec.get("AllDepartments") or [])
             row["terms"].add(rec.get("Term"))
-            row["cross_listed"].add(rec.get("SectionDetails", {}).get("CrossListed"))
             row["sections"].append((
                 code,   # offering code the section was scraped under -- always
                         # this course's own code, except after a 4xy/6xy merge
@@ -451,7 +450,6 @@ def build_courses(term_files: list[tuple[str, list[dict]]]) -> tuple[dict[str, d
             "all_departments": sorted(row["all_departments"]),
             "areas": sorted(row["areas"]),
             "pos_tags": sorted(row["pos_tags"]),
-            "cross_listed": "Y" in row["cross_listed"],
             "terms": sorted(row["terms"], key=_term_sort_key),
             "sections": dedupe_preserve_order(row["sections"]),
             "prereq_raw": dedupe_preserve_order(row["prereq_raw"]),
@@ -463,7 +461,7 @@ def build_courses(term_files: list[tuple[str, list[dict]]]) -> tuple[dict[str, d
         courses[code] = {
             "code": code, "title": external_titles.get(code), "description": None,
             "department": None, "school": None, "level": None, "credits": None,
-            "all_departments": [], "areas": [], "pos_tags": [], "cross_listed": False,
+            "all_departments": [], "areas": [], "pos_tags": [],
             "terms": [], "sections": [], "prereq_raw": [],
             "stub": True,
             "merged": False,
@@ -534,7 +532,6 @@ def merge_grad_undergrad_pairs(courses: dict[str, dict]) -> dict[str, dict]:
             "all_departments": sorted(set(row4["all_departments"]) | set(row6["all_departments"])),
             "areas": sorted(set(row4["areas"]) | set(row6["areas"])),
             "pos_tags": sorted(set(row4["pos_tags"]) | set(row6["pos_tags"])),
-            "cross_listed": row4["cross_listed"] or row6["cross_listed"],
             "terms": sorted(set(row4["terms"]) | set(row6["terms"]), key=_term_sort_key),
             "sections": dedupe_preserve_order(row4["sections"] + row6["sections"]),
             "prereq_raw": dedupe_preserve_order(row4["prereq_raw"] + row6["prereq_raw"]),
@@ -590,7 +587,6 @@ CREATE TABLE courses (
     all_departments TEXT,   -- JSON array
     areas TEXT,             -- JSON array
     pos_tags TEXT,          -- JSON array
-    cross_listed INTEGER,
     is_stub INTEGER,        -- 1 if only ever seen as a prereq reference
     is_merged INTEGER       -- 1 if this row combines a 4xy/6xy undergrad/grad
                              -- pair; see merge_grad_undergrad_pairs()
@@ -656,12 +652,12 @@ def build_database(courses: dict[str, dict], drop_codes: set[str], db_path: str,
     for code, c in courses.items():
         cur.execute(
             "INSERT INTO courses (code, title, description, department, school, "
-            "level, credits, all_departments, areas, pos_tags, cross_listed, is_stub, is_merged) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "level, credits, all_departments, areas, pos_tags, is_stub, is_merged) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (c["code"], c["title"], c["description"], c["department"], c["school"],
              c["level"], c["credits"], json.dumps(c["all_departments"]),
              json.dumps(c["areas"]), json.dumps(c["pos_tags"]),
-             int(c["cross_listed"]), int(c["stub"]), int(c["merged"])),
+             int(c["stub"]), int(c["merged"])),
         )
         for term in c["terms"]:
             cur.execute("INSERT INTO course_terms (code, term) VALUES (?, ?)", (code, term))
@@ -798,7 +794,6 @@ def build_graph(courses: dict[str, dict], drop_codes: set[str], generated_at: st
             "all_departments": c["all_departments"],
             "areas": c["areas"],
             "pos_tags": c["pos_tags"],
-            "cross_listed": c["cross_listed"],
             "terms": c["terms"],
             "stub": c["stub"],
             "merged": c["merged"],
