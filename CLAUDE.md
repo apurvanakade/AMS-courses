@@ -298,6 +298,10 @@ so nothing needs `npm`/bundling to run — serving `docs/` over `http://`
 - `docs/js/main.js` — entry point; wires the modules together and drives
   the initial `graph.json` fetch.
 
+`docs/index.html` also loads Umami Cloud analytics (cookieless page-view
+counting, so no consent banner). Its `data-domains` attribute limits
+tracking to `apurvanakade.github.io`, so local previews aren't counted.
+
 README.md's "File map" section has a Mermaid diagram of `docs/js/`'s import
 graph (rooted at `main.js`, edges = imports) with the same per-file
 summaries as above; keep both in sync whenever a file under `docs/` is
