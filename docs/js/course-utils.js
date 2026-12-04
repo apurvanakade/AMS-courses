@@ -28,6 +28,20 @@ export function degreeBucket(level) {
   return "Undergraduate";
 }
 
+// Whether a course passes the Undergraduate/Graduate filter (`degree`, a
+// Set) in `term`. A merged 4xy/6xy course belongs to whichever levels
+// actually have sections that term: 4xy sections count as Undergraduate,
+// 6xy as Graduate, so EN.553.465/665 is hidden under Undergraduate in a
+// term only EN.553.665 runs. Stub/external courses (no level data) always
+// pass.
+export function matchesDegree(n, degree, term) {
+  if (n.merged) {
+    return n.sections.some(s => s.term === term &&
+      degree.has(levelDigit(s.offering_code) === "6" ? "Graduate" : "Undergraduate"));
+  }
+  return !n.degreeLevel || degree.has(n.degreeLevel);
+}
+
 // The earliest term (in our scraped window, Fall 2023 onward) a course
 // appears in — used to flag "first offered this term". Null for stubs
 // (no term data of their own).

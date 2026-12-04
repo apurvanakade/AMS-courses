@@ -43,8 +43,8 @@ export function buildFromGraph(g) {
     ...n,
     col: levelDigit(n.id),          // course-number column, e.g. "4" for the 400s
     // degreeLevel is null (rather than degreeBucket(n.level)) for a merged
-    // 4xy/6xy course, exempting it from the Undergraduate/Graduate filter
-    // the same way stub/external courses are exempt — it belongs to both.
+    // 4xy/6xy course: its level depends on which of its two numbers run in
+    // the selected term (see matchesDegree() in course-utils.js).
     degreeLevel: n.merged ? null : degreeBucket(n.level),
     firstTerm: firstTermOf(n),      // earliest term on record, or null for stubs
     seasonOnly: seasonOnlyOf(n),    // 'Fall' | 'Spring' | null (offered in both, or a stub)

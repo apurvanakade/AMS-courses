@@ -9,7 +9,7 @@
 import { store } from "./store.js";
 import { ROW_HEIGHT, LEVEL_GAP, TITLE_MAX_CHARS, LABEL_FONT } from "./constants.js";
 import { fitToScreen } from "./camera.js";
-import { truncate } from "./course-utils.js";
+import { truncate, matchesDegree } from "./course-utils.js";
 
 // Courses to lay out under the current term/level/highlight/external-prereqs
 // filters — the same criteria applyFilters() uses to decide visibility,
@@ -20,7 +20,7 @@ import { truncate } from "./course-utils.js";
 export function nodesForLayout() {
   return store.nodes.filter(n => {
     if (!store.showStubs && n.stub) return false;
-    if (n.degreeLevel && !store.degree.has(n.degreeLevel)) return false;
+    if (!matchesDegree(n, store.degree, store.term)) return false;
     if (!n.stub && !n.terms.includes(store.term)) return false;
     const isNew = n.firstTerm === store.term;
     const category = isNew ? "new" : n.seasonOnly ? "season" : "other";
