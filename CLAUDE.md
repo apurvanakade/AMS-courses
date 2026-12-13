@@ -306,7 +306,7 @@ so nothing needs `npm`/bundling to run — serving `docs/` over `http://`
   2D context.
 - `docs/js/tooltip.js` — the hover tooltip.
 - `docs/js/theme.js` — reads resolved CSS custom properties (`cssVar()`,
-  `isDarkMode()`) and wires the theme-toggle button, which overrides the
+  `isDarkMode()`) and wires the sun/moon theme switch (`role="switch"`), which overrides the
   OS-level light/dark preference via `[data-theme]`.
 - `docs/js/ribbon.js` — the arrow toggle that collapses/expands the header
   controls and filters ribbon down to just the title.

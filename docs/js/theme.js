@@ -1,5 +1,5 @@
 // Light/dark theme: reading resolved CSS custom properties, and the
-// toggle button that overrides the OS-level preference via [data-theme].
+// sun/moon switch that overrides the OS-level preference via [data-theme].
 
 const root = document.documentElement;
 
@@ -17,11 +17,13 @@ export function isDarkMode() {
 // redraw anything that reads cssVar()/isDarkMode() (the canvas doesn't
 // repaint on its own — colors are only sampled when draw() runs).
 export function initTheme(onToggle) {
-  document.getElementById("themeToggle").addEventListener("click", () => {
-    const current = root.getAttribute("data-theme");
-    const system = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    const effective = current || system;
-    root.setAttribute("data-theme", effective === "dark" ? "light" : "dark");
+  const btn = document.getElementById("themeToggle");
+  const sync = () => btn.setAttribute("aria-checked", String(isDarkMode()));
+  sync();
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", sync);
+  btn.addEventListener("click", () => {
+    root.setAttribute("data-theme", isDarkMode() ? "light" : "dark");
+    sync();
     onToggle();
   });
 }
