@@ -289,12 +289,17 @@ so nothing needs `npm`/bundling to run — serving `docs/` over `http://`
 - `docs/css/mobile-warning.css` — the one-time small-screen notice.
 - `docs/js/constants.js` / `course-utils.js` — static lookup tables and pure
   term/course-code/label-text helpers with no shared state, including
-  `termView()`, a course's per-term label/column/level.
+  `termView()`, a course's per-term label/column/level, and
+  `hasOpenSeats()`, whether a course has a registrable section in a term,
+  and `registrationOpen()`, whether a term is open for registration.
 - `docs/js/store.js` — the one shared mutable state object (loaded graph,
   camera, current filters, hover/selection/search focus) that every other
   module reads and writes through, plus `buildFromGraph()` which populates
   it from a freshly-fetched `graph.json`, and `setTerm()`, the one way
-  the selected term changes (it re-applies every course's `termView()`).
+  the selected term changes (it re-applies every course's `termView()`),
+  and `passesFilters()`, the one rule for which courses are shown (every
+  filter but the free-text search), used by both the layout and
+  `applyFilters()`.
 - `docs/js/layout.js` — the static layered layout (see below).
 - `docs/js/camera.js` — pan/zoom/resize and the canvas pointer/wheel wiring.
 - `docs/js/render.js` — `draw()`, the only thing that touches the canvas
@@ -309,6 +314,20 @@ so nothing needs `npm`/bundling to run — serving `docs/` over `http://`
 - `docs/js/filters.js` — filter state, the URL query-string round-trip, and
   the filter controls' DOM wiring. Level is a one-of toggle
   (Undergraduate | Graduate); a `level=` URL naming both keeps the first.
+  `applyFilters()` also sets each course's `full`: the selected term is
+  open for registration (`registrationOpen()`: some section that term
+  has a status other than Closed or Canceled; a term whose registration
+  has closed has every section Closed or Canceled, and a past term has
+  a blank status, so neither dims anything) and no section in it has a
+  free seat and isn't canceled, closed or waitlist-only
+  (`sectionHasOpenSeats()`). A merged 4xy/6xy course counts only the
+  selected level's sections: its 4xy ones under Undergraduate, its 6xy
+  ones under Graduate. External (stub) courses are never `full`. A
+  `full` course keeps its place and is drawn dimmed (`FULL_ALPHA`) by
+  `render.js`, with a "No open seats this term" tooltip line; it is not a
+  filter and not in the URL. The panel's Seats column says why
+  (`seatsLines()`: "1/12", then "Waitlist Only (2)" on a line below) and fades a merged
+  course's sections of the level not selected.
 - `docs/js/mobile-warning.js` — a one-time "built for a bigger screen"
   notice below 992px wide, dismissed for good via localStorage
   (`ams-mobile-warning-dismissed`).

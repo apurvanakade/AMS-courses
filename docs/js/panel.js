@@ -3,7 +3,7 @@
 
 import { store } from "./store.js";
 import { LEVEL_LABEL } from "./constants.js";
-import { termKey } from "./course-utils.js";
+import { termKey, sectionAtLevel, seatsLines } from "./course-utils.js";
 import { draw } from "./render.js";
 import { resizeCanvas } from "./camera.js";
 
@@ -98,8 +98,9 @@ export function selectNode(n) {
   draw();
 }
 
-// Re-renders the open panel after a term change (its code, level and
-// sections depend on the selected term). Unlike selectNode(), it leaves
+// Re-renders the open panel after a term or level change (its code, level
+// and sections depend on the term; which sections are faded, on the
+// level). Unlike selectNode(), it leaves
 // the selection — and so the URL and history — alone.
 export function refreshPanel() {
   if (store.selected) renderPanel(store.selected);
@@ -138,10 +139,16 @@ function renderPanel(n) {
       thead.appendChild(el("th", { text: h }));
     }
     table.appendChild(thead);
+    const level = [...store.degree][0];
     const sorted = [...currentSections].sort((a, b) =>
       (a.offering_code + a.section).localeCompare(b.offering_code + b.section));
     for (const s of sorted) {
-      const row = el("tr");
+      // Sections of the level not selected don't count toward the course
+      // having open seats (see hasOpenSeats()), so they're drawn fainter.
+      const otherLevel = !sectionAtLevel(n, s, level);
+      const row = el("tr", otherLevel
+        ? { class: "other-level", title: `A ${level === "Graduate" ? "undergraduate" : "graduate"} section` }
+        : {});
       // A merged 4xy/6xy course's sections come from two different course
       // codes (see build_database.py's merge_grad_undergrad_pairs()) — tag
       // each section with the short number (e.g. "420") it was scraped
@@ -154,7 +161,7 @@ function renderPanel(n) {
       row.appendChild(el("td", { class: "section-instructors", text: (s.instructors || []).join(", ") }));
       row.appendChild(el("td", { class: "section-meetings", text: s.meetings || "" }));
       row.appendChild(el("td", { text: s.building || "" }));
-      row.appendChild(el("td", { text: s.seats_available || "" }));
+      row.appendChild(el("td", {}, seatsLines(s).map(line => el("div", { text: line }))));
       const linkCell = el("td");
       if (s.syllabus_url) {
         linkCell.appendChild(el("a", {

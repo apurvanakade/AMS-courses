@@ -6,8 +6,8 @@
 // back/forward buttons all restore the same view. Hover and in-progress
 // search text are deliberately excluded: too transient to belong in history.
 
-import { store, setTerm } from "./store.js";
-import { computeDefaultTerm } from "./course-utils.js";
+import { store, setTerm, passesFilters } from "./store.js";
+import { computeDefaultTerm, hasOpenSeats, registrationOpen } from "./course-utils.js";
 import { relayout } from "./layout.js";
 import { centerOn } from "./camera.js";
 import { draw } from "./render.js";
@@ -79,24 +79,14 @@ function applyFilters(pushHistory) {
   const q = store.search.trim().toLowerCase();
   let matchedNode = null, matchCount = 0;
   let selectedFilteredOut = false;
+  const level = [...store.degree][0];
+  const open = registrationOpen(store.nodes, store.term);
   for (const n of store.nodes) {
-    let visible = true;
-    if (!store.showStubs && n.stub) visible = false;
-    // n.degreeLevel is null for stub/external courses (no registrar level
-    // data) and for a merged 4xy/6xy course whose two numbers both run this
-    // term (see termView() in course-utils.js) — both pass either level.
-    if (visible && n.degreeLevel && !store.degree.has(n.degreeLevel)) visible = false;
-    // n.terms is always empty for stub/external courses (no term data of
-    // their own); exempt them here too, matching nodesForLayout().
-    if (visible && !n.stub && !n.terms.includes(store.term)) visible = false;
-    // Mirrors the isNew/seasonOnly precedence in render.js: a course new
-    // this term never also counts as "Fall or Spring only" (it only has
-    // one term on record so far, which isn't a pattern yet).
-    if (visible) {
-      const isNew = n.firstTerm === store.term;
-      const category = isNew ? "new" : n.seasonOnly ? "season" : "other";
-      if (!store.highlight.has(category)) visible = false;
-    }
+    let visible = passesFilters(n);
+    // Drawn dimmed by render.js, only in a term open for registration.
+    // Depends on the level as well as the term: a merged 4xy/6xy course
+    // counts only the selected level's sections.
+    n.full = open && !n.stub && !hasOpenSeats(n, store.term, level);
     // The free-text search below only dims/hides within the current view;
     // a selected course the other filters now hide closes the panel.
     n.passesFilters = visible;
@@ -169,6 +159,7 @@ function initFilterControls() {
       degreeChips.forEach(c => c.classList.toggle("active", c === chip));
       relayout();
       applyFilters(true);
+      refreshPanel(); // which of a 4xy/6xy course's sections are faded depends on the level
     });
   });
   document.querySelectorAll("#highlightLegend .chip[data-highlight]").forEach(chip => {

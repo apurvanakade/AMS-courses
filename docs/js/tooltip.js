@@ -20,6 +20,10 @@ export function showTooltip(n, px, py) {
     const rel = document.createElement("div"); rel.className = "t-rel"; rel.textContent = "Referenced course (not offered by AMS)";
     tooltip.appendChild(rel);
   }
+  if (n.full) {
+    const rel = document.createElement("div"); rel.className = "t-rel"; rel.textContent = "No open seats this term";
+    tooltip.appendChild(rel);
+  }
   tooltip.style.display = "block";
   let left = px - rect.left + 14, top = py - rect.top + 14;
   if (left + 260 > rect.width) left = px - rect.left - 260 - 14;

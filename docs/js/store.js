@@ -46,6 +46,7 @@ export function buildFromGraph(g) {
     // either) and combined (drawn as a merged 4xy/6xy course) depend on
     // the selected term for a merged course; setTerm() fills them in.
     label: n.id, col: null, degreeLevel: null, combined: false,
+    full: false,                    // no open seats this term at the selected level; set by applyFilters()
     firstTerm: firstTermOf(n),      // earliest term on record, or null for stubs
     seasonOnly: seasonOnlyOf(n),    // 'Fall' | 'Spring' | null (offered in both, or a stub)
     x: 0, y: 0, r: 4,
@@ -57,6 +58,26 @@ export function buildFromGraph(g) {
     .map(e => ({ ...e, source: store.nodeById.get(e.source), target: store.nodeById.get(e.target) }));
 
   store.allTerms = Array.from(new Set(store.nodes.flatMap(n => n.terms))).sort((a, b) => termKey(a) - termKey(b));
+}
+
+// Whether a course passes every filter except the free-text search: the
+// one rule both the layout (which courses get a row) and applyFilters()
+// (which courses are drawn) go by, so a hidden course never reserves a slot.
+export function passesFilters(n) {
+  // Stub/external courses have no level, term or section data of their
+  // own, so only the external-prereqs toggle and the highlights apply.
+  if (n.stub && !store.showStubs) return false;
+  // n.degreeLevel is null for stubs and for a merged 4xy/6xy course whose
+  // two numbers both run this term (see termView() in course-utils.js) —
+  // both pass either level.
+  if (n.degreeLevel && !store.degree.has(n.degreeLevel)) return false;
+  if (!n.stub && !n.terms.includes(store.term)) return false;
+  // Mirrors the isNew/seasonOnly precedence in render.js: a course new
+  // this term never also counts as "Fall or Spring only" (it only has
+  // one term on record so far, which isn't a pattern yet).
+  const isNew = n.firstTerm === store.term;
+  const category = isNew ? "new" : n.seasonOnly ? "season" : "other";
+  return store.highlight.has(category);
 }
 
 // Selects `term` and updates each course's per-term view (see termView()

@@ -53,6 +53,57 @@ export function termView(n, term) {
   return { label: n.id, col: levelDigit(n.id), degreeLevel: degreeBucket(n.level), levelText: n.level, combined: false };
 }
 
+// Statuses under which a section's free seats can't be registered for.
+const NO_OPEN_SEATS_STATUSES = new Set(["Canceled", "Closed", "Waitlist Only"]);
+
+// Whether one section can still be registered for: it has a free seat
+// ("7/10" = 7 of 10 free) and isn't canceled, closed, or waitlist-only (a
+// waitlist-only section can report a free seat that's held for its
+// waitlist). Only meaningful for a term open for registration (see
+// registrationOpen()).
+export function sectionHasOpenSeats(s) {
+  if (NO_OPEN_SEATS_STATUSES.has(s.status)) return false;
+  return parseInt(s.seats_available, 10) > 0;
+}
+
+// Statuses JHU also gives sections of a term not open for registration.
+const NOT_LIVE_STATUSES = new Set(["", "Canceled", "Closed"]);
+
+// Whether `term` is open for registration: some section that term has a
+// live status (Open, Waitlist Only, Approval Required, ...). Once
+// registration closes, JHU marks every section Closed (or Canceled); once
+// the term is over, it blanks `status`. In neither case does a seat count
+// say whether a student can still register, so no course counts as full.
+export function registrationOpen(nodes, term) {
+  return nodes.some(n => (n.sections || []).some(s =>
+    s.term === term && !NOT_LIVE_STATUSES.has(s.status || "")));
+}
+
+// Whether a course has a section with open seats in `term`, as seen from
+// `degree` ('Undergraduate' | 'Graduate'). A merged 4xy/6xy course's
+// sections belong to two numbers with separate seat counts: only the
+// 4xy sections count under Undergraduate, only the 6xy ones under Graduate.
+export function hasOpenSeats(n, term, degree) {
+  return (n.sections || []).some(s =>
+    s.term === term && sectionAtLevel(n, s, degree) && sectionHasOpenSeats(s));
+}
+
+// Whether section `s` of course `n` is one a `degree` student registers
+// for. Only a merged 4xy/6xy course has sections at the other level.
+export function sectionAtLevel(n, s, degree) {
+  return !n.merged || (levelDigit(s.offering_code) === "6" ? "Graduate" : "Undergraduate") === degree;
+}
+
+// A section's Seats cell, one entry per line: free/total seats, then
+// whatever keeps a free seat from being open — any status but "Open", and
+// the waitlist length — e.g. ["1/12", "Waitlist Only (2)"].
+export function seatsLines(s) {
+  const waitlisted = parseInt(s.waitlisted, 10) > 0 ? ` (${s.waitlisted})` : "";
+  const status = s.status && s.status !== "Open" ? s.status
+    : waitlisted ? "Waitlist" : "";
+  return [s.seats_available, status + waitlisted].filter(Boolean);
+}
+
 // The earliest term (in our scraped window, Fall 2023 onward) a course
 // appears in — used to flag "first offered this term". Null for stubs
 // (no term data of their own).

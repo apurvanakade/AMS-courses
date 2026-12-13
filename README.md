@@ -134,7 +134,9 @@ build step. It lays out one column per course level (e.g. `EN.553.310`
 sits in the "300s" column), places each course beside the courses it
 connects to, and encodes relationship type in edge style (solid+arrow =
 prerequisite, dashed = mutually exclusive). Level is an
-Undergraduate | Graduate toggle. Pan, zoom, and click a node for details.
+Undergraduate | Graduate toggle. In a term open for registration, a
+course with no section that can still be registered for is drawn dimmed; a
+cross-listed 4xy/6xy course counts only the selected level's sections. Pan, zoom, and click a node for details.
 It is designed for wide screens; below 992px a one-time notice says so.
 
 This is also the published site, via GitHub Pages (`Settings → Pages →
@@ -157,7 +159,7 @@ added, removed, or its imports change.
 ```mermaid
 graph TD
     main["main.js<br/>Entry point — wires modules, fetches graph.json"]
-    store["store.js<br/>Shared mutable app state + buildFromGraph(), setTerm()"]
+    store["store.js<br/>Shared mutable app state + buildFromGraph(), setTerm(), passesFilters()"]
     render["render.js<br/>draw() — the only module touching the canvas ctx"]
     theme["theme.js<br/>Reads CSS custom properties; theme-toggle button"]
     ribbon["ribbon.js<br/>Collapse/expand toggle for header + filters ribbon"]
@@ -167,7 +169,7 @@ graph TD
     filters["filters.js<br/>Filter state, URL round-trip, filter controls DOM"]
     layout["layout.js<br/>Static layered layout (barycenter order, connection-based y, label-sized columns)"]
     mobileWarning["mobile-warning.js<br/>One-time small-screen notice"]
-    courseUtils["course-utils.js<br/>Pure term/course-code/label-text helpers + termView()"]
+    courseUtils["course-utils.js<br/>Pure term/course-code/label-text helpers + termView(), hasOpenSeats(), registrationOpen()"]
     constants["constants.js<br/>Static lookup tables"]
 
     main --> store
