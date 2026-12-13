@@ -3,7 +3,7 @@
 
 import { store } from "./store.js";
 import { LEVEL_LABEL } from "./constants.js";
-import { termKey, sectionAtLevel, seatsText } from "./course-utils.js";
+import { termKey, sectionAtLevel, seatsLines } from "./course-utils.js";
 import { draw } from "./render.js";
 import { resizeCanvas } from "./camera.js";
 
@@ -161,7 +161,7 @@ function renderPanel(n) {
       row.appendChild(el("td", { class: "section-instructors", text: (s.instructors || []).join(", ") }));
       row.appendChild(el("td", { class: "section-meetings", text: s.meetings || "" }));
       row.appendChild(el("td", { text: s.building || "" }));
-      row.appendChild(el("td", { text: seatsText(s) }));
+      row.appendChild(el("td", {}, seatsLines(s).map(line => el("div", { text: line }))));
       const linkCell = el("td");
       if (s.syllabus_url) {
         linkCell.appendChild(el("a", {

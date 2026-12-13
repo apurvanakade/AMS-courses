@@ -81,14 +81,14 @@ export function sectionAtLevel(n, s, degree) {
   return !n.merged || (levelDigit(s.offering_code) === "6" ? "Graduate" : "Undergraduate") === degree;
 }
 
-// A section's Seats cell text: free/total seats, then whatever keeps a
-// free seat from being open — any status but "Open", and the waitlist
-// length — e.g. "1/12 · Waitlist Only (2)".
-export function seatsText(s) {
+// A section's Seats cell, one entry per line: free/total seats, then
+// whatever keeps a free seat from being open — any status but "Open", and
+// the waitlist length — e.g. ["1/12", "Waitlist Only (2)"].
+export function seatsLines(s) {
   const waitlisted = parseInt(s.waitlisted, 10) > 0 ? ` (${s.waitlisted})` : "";
   const status = s.status && s.status !== "Open" ? s.status
     : waitlisted ? "Waitlist" : "";
-  return [s.seats_available, status + waitlisted].filter(Boolean).join(" · ");
+  return [s.seats_available, status + waitlisted].filter(Boolean);
 }
 
 // The earliest term (in our scraped window, Fall 2023 onward) a course
