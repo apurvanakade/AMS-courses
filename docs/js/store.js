@@ -60,8 +60,6 @@ export function buildFromGraph(g) {
   store.allTerms = Array.from(new Set(store.nodes.flatMap(n => n.terms))).sort((a, b) => termKey(a) - termKey(b));
 }
 
-// Selects `term` and updates each course's per-term view (see termView()
-// in course-utils.js). Every change of store.term goes through here.
 // Whether a course passes every filter except the free-text search: the
 // one rule both the layout (which courses get a row) and applyFilters()
 // (which courses are drawn) go by, so a hidden course never reserves a slot.
@@ -82,6 +80,8 @@ export function passesFilters(n) {
   return store.highlight.has(category);
 }
 
+// Selects `term` and updates each course's per-term view (see termView()
+// in course-utils.js). Every change of store.term goes through here.
 export function setTerm(term) {
   store.term = term;
   for (const n of store.nodes) Object.assign(n, termView(n, term));
