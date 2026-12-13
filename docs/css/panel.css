@@ -53,6 +53,7 @@
   color: var(--muted); font-weight: 600; text-transform: uppercase; font-size: 10.5px; letter-spacing: .03em;
 }
 #panel table.sections td { color: var(--text-secondary); }
+#panel table.sections tr.other-level td { opacity: 0.45; }
 #panel table.sections td.section-term { color: var(--text-primary); font-weight: 600; white-space: normal; }
 #panel table.sections td.section-instructors { white-space: normal; }
 #panel table.sections td.section-meetings { white-space: normal; }

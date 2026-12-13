@@ -321,7 +321,9 @@ so nothing needs `npm`/bundling to run — serving `docs/` over `http://`
   ones under Graduate. External (stub) courses are never `full`. A
   `full` course keeps its place and is drawn dimmed (`FULL_ALPHA`) by
   `render.js`, with a "No open seats this term" tooltip line; it is not a
-  filter and not in the URL.
+  filter and not in the URL. The panel's Seats column says why
+  (`seatsText()`, e.g. "1/12 · Waitlist Only (2)") and fades a merged
+  course's sections of the level not selected.
 - `docs/js/mobile-warning.js` — a one-time "built for a bigger screen"
   notice below 992px wide, dismissed for good via localStorage
   (`ams-mobile-warning-dismissed`).

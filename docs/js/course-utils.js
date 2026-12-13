@@ -72,9 +72,23 @@ export function sectionHasOpenSeats(s) {
 // 4xy sections count under Undergraduate, only the 6xy ones under Graduate.
 export function hasOpenSeats(n, term, degree) {
   return (n.sections || []).some(s =>
-    s.term === term
-    && (!n.merged || (levelDigit(s.offering_code) === "6" ? "Graduate" : "Undergraduate") === degree)
-    && sectionHasOpenSeats(s));
+    s.term === term && sectionAtLevel(n, s, degree) && sectionHasOpenSeats(s));
+}
+
+// Whether section `s` of course `n` is one a `degree` student registers
+// for. Only a merged 4xy/6xy course has sections at the other level.
+export function sectionAtLevel(n, s, degree) {
+  return !n.merged || (levelDigit(s.offering_code) === "6" ? "Graduate" : "Undergraduate") === degree;
+}
+
+// A section's Seats cell text: free/total seats, then whatever keeps a
+// free seat from being open — any status but "Open", and the waitlist
+// length — e.g. "1/12 · Waitlist Only (2)".
+export function seatsText(s) {
+  const waitlisted = parseInt(s.waitlisted, 10) > 0 ? ` (${s.waitlisted})` : "";
+  const status = s.status && s.status !== "Open" ? s.status
+    : waitlisted ? "Waitlist" : "";
+  return [s.seats_available, status + waitlisted].filter(Boolean).join(" · ");
 }
 
 // The earliest term (in our scraped window, Fall 2023 onward) a course

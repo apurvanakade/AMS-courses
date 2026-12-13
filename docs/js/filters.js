@@ -157,6 +157,7 @@ function initFilterControls() {
       degreeChips.forEach(c => c.classList.toggle("active", c === chip));
       relayout();
       applyFilters(true);
+      refreshPanel(); // which of a 4xy/6xy course's sections are faded depends on the level
     });
   });
   document.querySelectorAll("#highlightLegend .chip[data-highlight]").forEach(chip => {
