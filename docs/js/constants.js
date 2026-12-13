@@ -44,3 +44,7 @@ export const LABEL_FONT = "11px system-ui, sans-serif";
 // Smallest initial zoom: labels below this are too small to read, so the
 // initial fit pans instead of shrinking further.
 export const MIN_READABLE_SCALE = 0.85;
+
+// Opacity of a course with no open seats in the selected term (see
+// hasOpenSeats() in course-utils.js). The legend chip in header.css matches.
+export const FULL_ALPHA = 0.4;

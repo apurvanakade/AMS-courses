@@ -3,7 +3,7 @@
 // whatever's in `store`, so it's cheap and only runs again on interaction.
 
 import { store } from "./store.js";
-import { LEVEL_LABEL, EDGE_STYLE, DEGREE_HUE, COMBINED_HUE, LABEL_FONT, TITLE_MAX_CHARS } from "./constants.js";
+import { LEVEL_LABEL, EDGE_STYLE, DEGREE_HUE, COMBINED_HUE, LABEL_FONT, TITLE_MAX_CHARS, FULL_ALPHA } from "./constants.js";
 import { truncate } from "./course-utils.js";
 import { cssVar, isDarkMode } from "./theme.js";
 
@@ -132,7 +132,11 @@ export function draw() {
   for (const n of nodes) {
     if (!n.visible) continue;
     const dim = (focusSet && !focusSet.has(n.id)) || (store.search && !n.matched);
-    ctx.globalAlpha = dim ? 0.15 : 1;
+    // A course with no open seats this term is drawn fainter, but stays
+    // in place and well above the out-of-focus level. Selecting it (or
+    // hovering it) brings it back to full strength.
+    const full = n.full && n !== selected && n !== store.hovered;
+    ctx.globalAlpha = dim ? 0.15 : full ? FULL_ALPHA : 1;
 
     // A course new this term has, by definition, only one term on
     // record so far — "only offered in Fall/Spring" isn't a pattern yet,

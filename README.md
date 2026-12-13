@@ -134,8 +134,8 @@ build step. It lays out one column per course level (e.g. `EN.553.310`
 sits in the "300s" column), places each course beside the courses it
 connects to, and encodes relationship type in edge style (solid+arrow =
 prerequisite, dashed = mutually exclusive). Level is an
-Undergraduate | Graduate toggle. "Open seats only" keeps the courses with
-a section that can still be registered for in the selected term; a
+Undergraduate | Graduate toggle. A course with no section that
+can still be registered for in the selected term is drawn dimmed; a
 cross-listed 4xy/6xy course counts only the selected level's sections. Pan, zoom, and click a node for details.
 It is designed for wide screens; below 992px a one-time notice says so.
 

@@ -1,14 +1,13 @@
-// Filter state (search text, term, degree level, open-seats and
-// external-prereq toggles),
+// Filter state (search text, term, degree levels, external-prereq toggle),
 // the URL <-> state round-trip, and the DOM wiring for the filter controls.
 //
-// Level/term/highlight/open/external and the focused course (if any) round-trip through
+// Level/term/highlight/external and the focused course (if any) round-trip through
 // the query string, so a reload, a shared link, or the browser's
 // back/forward buttons all restore the same view. Hover and in-progress
 // search text are deliberately excluded: too transient to belong in history.
 
 import { store, setTerm, passesFilters } from "./store.js";
-import { computeDefaultTerm } from "./course-utils.js";
+import { computeDefaultTerm, hasOpenSeats } from "./course-utils.js";
 import { relayout } from "./layout.js";
 import { centerOn } from "./camera.js";
 import { draw } from "./render.js";
@@ -21,8 +20,6 @@ const searchClear = document.getElementById("searchClear");
 const termSelect = document.getElementById("termFilter");
 const stubToggle = document.getElementById("stubToggle");
 const stubChip = document.getElementById("stubChip");
-const openToggle = document.getElementById("openToggle");
-const openChip = document.getElementById("openChip");
 
 let suppressHistory = false;
 
@@ -32,7 +29,6 @@ function syncURL(push) {
   params.set("level", Array.from(store.degree).join(","));
   params.set("highlight", Array.from(store.highlight).join(","));
   params.set("term", store.term);
-  if (store.openOnly) params.set("open", "1");
   if (store.showStubs) params.set("external", "1");
   const focus = store.selected || store.searchFocus;
   if (focus) params.set("focus", focus.id);
@@ -50,7 +46,6 @@ function restoreFromParams(params) {
   store.highlight = new Set(highlight ? highlight.split(",").filter(Boolean) : ["new", "season", "other"]);
   const term = params.get("term");
   setTerm(store.allTerms.includes(term) ? term : computeDefaultTerm(store.allTerms));
-  store.openOnly = params.get("open") === "1";
   store.showStubs = params.get("external") === "1";
 
   document.querySelectorAll("#degreeLegend .chip[data-degree]").forEach(chip => {
@@ -64,8 +59,6 @@ function restoreFromParams(params) {
     chip.classList.toggle("active", on);
   });
   termSelect.value = store.term;
-  openToggle.checked = store.openOnly;
-  openChip.classList.toggle("active", store.openOnly);
   stubToggle.checked = store.showStubs;
   stubChip.classList.toggle("active", store.showStubs);
 
@@ -86,8 +79,12 @@ function applyFilters(pushHistory) {
   const q = store.search.trim().toLowerCase();
   let matchedNode = null, matchCount = 0;
   let selectedFilteredOut = false;
+  const level = [...store.degree][0];
   for (const n of store.nodes) {
     let visible = passesFilters(n);
+    // Drawn dimmed by render.js. Depends on the level as well as the term:
+    // a merged 4xy/6xy course counts only the selected level's sections.
+    n.full = !n.stub && !hasOpenSeats(n, store.term, level);
     // The free-text search below only dims/hides within the current view;
     // a selected course the other filters now hide closes the panel.
     n.passesFilters = visible;
@@ -171,12 +168,6 @@ function initFilterControls() {
       relayout();
       applyFilters(true);
     });
-  });
-  openToggle.addEventListener("change", e => {
-    store.openOnly = e.target.checked;
-    openChip.classList.toggle("active", store.openOnly);
-    relayout();
-    applyFilters(true);
   });
   stubToggle.addEventListener("change", e => {
     store.showStubs = e.target.checked;

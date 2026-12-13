@@ -3,7 +3,7 @@
 // other module reads and writes through this object rather than holding
 // its own copy, so there is one source of truth for "what's on screen".
 
-import { firstTermOf, seasonOnlyOf, termKey, computeDefaultTerm, termView, hasOpenSeats } from "./course-utils.js";
+import { firstTermOf, seasonOnlyOf, termKey, computeDefaultTerm, termView } from "./course-utils.js";
 
 export const store = {
   nodeById: new Map(),
@@ -27,13 +27,12 @@ export const store = {
 
   // Active filters — read by layout, render, and panel, and written by
   // filters.js in response to the search box, term select, degree chips,
-  // and the "open seats only" and "show external prereqs" toggles.
+  // and the "show external prereqs" toggle.
   search: "",
   term: computeDefaultTerm(),
   degree: new Set(["Undergraduate"]),
   highlight: new Set(["new", "season", "other"]),
   showStubs: false,
-  openOnly: false, // only courses with open seats in some section this term
 };
 
 // Populates `store` from a freshly-fetched graph.json. Called once, from
@@ -47,6 +46,7 @@ export function buildFromGraph(g) {
     // either) and combined (drawn as a merged 4xy/6xy course) depend on
     // the selected term for a merged course; setTerm() fills them in.
     label: n.id, col: null, degreeLevel: null, combined: false,
+    full: false,                    // no open seats this term at the selected level; set by applyFilters()
     firstTerm: firstTermOf(n),      // earliest term on record, or null for stubs
     seasonOnly: seasonOnlyOf(n),    // 'Fall' | 'Spring' | null (offered in both, or a stub)
     x: 0, y: 0, r: 4,
@@ -74,7 +74,6 @@ export function passesFilters(n) {
   // both pass either level.
   if (n.degreeLevel && !store.degree.has(n.degreeLevel)) return false;
   if (!n.stub && !n.terms.includes(store.term)) return false;
-  if (store.openOnly && !n.stub && !hasOpenSeats(n, store.term, [...store.degree][0])) return false;
   // Mirrors the isNew/seasonOnly precedence in render.js: a course new
   // this term never also counts as "Fall or Spring only" (it only has
   // one term on record so far, which isn't a pattern yet).

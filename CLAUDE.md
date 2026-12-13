@@ -313,13 +313,15 @@ so nothing needs `npm`/bundling to run — serving `docs/` over `http://`
 - `docs/js/filters.js` — filter state, the URL query-string round-trip, and
   the filter controls' DOM wiring. Level is a one-of toggle
   (Undergraduate | Graduate); a `level=` URL naming both keeps the first.
-  "Open seats only" (`open=1`) keeps the courses with a section in the
-  selected term that has a free seat and isn't canceled, closed or
+  `applyFilters()` also sets each course's `full`: no section in the
+  selected term has a free seat and isn't canceled, closed or
   waitlist-only (`sectionHasOpenSeats()`; a past term has no status, so
   its final seat count decides). A merged 4xy/6xy course counts only the
   selected level's sections: its 4xy ones under Undergraduate, its 6xy
-  ones under Graduate. External (stub) courses have no sections and are
-  never hidden by it.
+  ones under Graduate. External (stub) courses are never `full`. A
+  `full` course keeps its place and is drawn dimmed (`FULL_ALPHA`) by
+  `render.js`, with a "No open seats this term" tooltip line; it is not a
+  filter and not in the URL.
 - `docs/js/mobile-warning.js` — a one-time "built for a bigger screen"
   notice below 992px wide, dismissed for good via localStorage
   (`ams-mobile-warning-dismissed`).

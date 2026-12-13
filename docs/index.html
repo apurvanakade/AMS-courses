@@ -48,10 +48,6 @@
     <div class="filter-group">
       <span class="label">Term offered</span>
       <select id="termFilter"></select>
-      <label class="chip" id="openChip" title="Only courses with a section that still has open seats this term. A cross-listed 4xy/6xy course counts the sections of the selected level.">
-        <input type="checkbox" id="openToggle">
-        <span>Open seats only</span>
-      </label>
     </div>
 
     <div class="filter-group" id="edgeLegend">
@@ -82,6 +78,9 @@
         <input type="checkbox" checked>
         <span>Other</span>
       </label>
+      <span class="chip legend-item no-seats" title="No section with open seats this term. A cross-listed 4xy/6xy course counts the sections of the selected level.">
+        <span>No open seats</span>
+      </span>
       <label class="chip" id="stubChip">
         <input type="checkbox" id="stubToggle">
         <span>Show external prereqs</span>
