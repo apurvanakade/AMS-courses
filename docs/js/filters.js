@@ -7,7 +7,7 @@
 // search text are deliberately excluded: too transient to belong in history.
 
 import { store, setTerm, passesFilters } from "./store.js";
-import { computeDefaultTerm, hasOpenSeats } from "./course-utils.js";
+import { computeDefaultTerm, hasOpenSeats, registrationOpen } from "./course-utils.js";
 import { relayout } from "./layout.js";
 import { centerOn } from "./camera.js";
 import { draw } from "./render.js";
@@ -80,11 +80,13 @@ function applyFilters(pushHistory) {
   let matchedNode = null, matchCount = 0;
   let selectedFilteredOut = false;
   const level = [...store.degree][0];
+  const open = registrationOpen(store.nodes, store.term);
   for (const n of store.nodes) {
     let visible = passesFilters(n);
-    // Drawn dimmed by render.js. Depends on the level as well as the term:
-    // a merged 4xy/6xy course counts only the selected level's sections.
-    n.full = !n.stub && !hasOpenSeats(n, store.term, level);
+    // Drawn dimmed by render.js, only in a term open for registration.
+    // Depends on the level as well as the term: a merged 4xy/6xy course
+    // counts only the selected level's sections.
+    n.full = open && !n.stub && !hasOpenSeats(n, store.term, level);
     // The free-text search below only dims/hides within the current view;
     // a selected course the other filters now hide closes the panel.
     n.passesFilters = visible;

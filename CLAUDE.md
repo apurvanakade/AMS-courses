@@ -290,7 +290,8 @@ so nothing needs `npm`/bundling to run — serving `docs/` over `http://`
 - `docs/js/constants.js` / `course-utils.js` — static lookup tables and pure
   term/course-code/label-text helpers with no shared state, including
   `termView()`, a course's per-term label/column/level, and
-  `hasOpenSeats()`, whether a course has a registrable section in a term.
+  `hasOpenSeats()`, whether a course has a registrable section in a term,
+  and `registrationOpen()`, whether a term is open for registration.
 - `docs/js/store.js` — the one shared mutable state object (loaded graph,
   camera, current filters, hover/selection/search focus) that every other
   module reads and writes through, plus `buildFromGraph()` which populates
@@ -313,10 +314,13 @@ so nothing needs `npm`/bundling to run — serving `docs/` over `http://`
 - `docs/js/filters.js` — filter state, the URL query-string round-trip, and
   the filter controls' DOM wiring. Level is a one-of toggle
   (Undergraduate | Graduate); a `level=` URL naming both keeps the first.
-  `applyFilters()` also sets each course's `full`: no section in the
-  selected term has a free seat and isn't canceled, closed or
-  waitlist-only (`sectionHasOpenSeats()`; a past term has no status, so
-  its final seat count decides). A merged 4xy/6xy course counts only the
+  `applyFilters()` also sets each course's `full`: the selected term is
+  open for registration (`registrationOpen()`: some section that term
+  has a status other than Closed or Canceled; a term whose registration
+  has closed has every section Closed or Canceled, and a past term has
+  a blank status, so neither dims anything) and no section in it has a
+  free seat and isn't canceled, closed or waitlist-only
+  (`sectionHasOpenSeats()`). A merged 4xy/6xy course counts only the
   selected level's sections: its 4xy ones under Undergraduate, its 6xy
   ones under Graduate. External (stub) courses are never `full`. A
   `full` course keeps its place and is drawn dimmed (`FULL_ALPHA`) by

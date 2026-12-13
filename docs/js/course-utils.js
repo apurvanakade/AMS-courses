@@ -59,11 +59,24 @@ const NO_OPEN_SEATS_STATUSES = new Set(["Canceled", "Closed", "Waitlist Only"]);
 // Whether one section can still be registered for: it has a free seat
 // ("7/10" = 7 of 10 free) and isn't canceled, closed, or waitlist-only (a
 // waitlist-only section can report a free seat that's held for its
-// waitlist). JHU blanks `status` once a term is over, so a past term goes
-// by its final seat count alone.
+// waitlist). Only meaningful for a term open for registration (see
+// registrationOpen()).
 export function sectionHasOpenSeats(s) {
   if (NO_OPEN_SEATS_STATUSES.has(s.status)) return false;
   return parseInt(s.seats_available, 10) > 0;
+}
+
+// Statuses JHU also gives sections of a term not open for registration.
+const NOT_LIVE_STATUSES = new Set(["", "Canceled", "Closed"]);
+
+// Whether `term` is open for registration: some section that term has a
+// live status (Open, Waitlist Only, Approval Required, ...). Once
+// registration closes, JHU marks every section Closed (or Canceled); once
+// the term is over, it blanks `status`. In neither case does a seat count
+// say whether a student can still register, so no course counts as full.
+export function registrationOpen(nodes, term) {
+  return nodes.some(n => (n.sections || []).some(s =>
+    s.term === term && !NOT_LIVE_STATUSES.has(s.status || "")));
 }
 
 // Whether a course has a section with open seats in `term`, as seen from
