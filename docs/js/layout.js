@@ -6,27 +6,17 @@
 // courses don't leave gaps) — there is no physics, no animation;
 // positions never move on their own between recomputes.
 
-import { store } from "./store.js";
+import { store, passesFilters } from "./store.js";
 import { ROW_HEIGHT, LEVEL_GAP, TITLE_MAX_CHARS, LABEL_FONT } from "./constants.js";
 import { fitToScreen } from "./camera.js";
 import { truncate } from "./course-utils.js";
 
-// Courses to lay out under the current term/level/highlight/external-prereqs
-// filters — the same criteria applyFilters() uses to decide visibility,
-// minus the free-text search (search dims/hides within a layout rather
-// than reshuffling it on every keystroke). Mirroring applyFilters() here
-// is what keeps filtered-out courses from leaving empty rows in their
-// column: a course that won't be shown never reserves a slot.
+// Courses to lay out: those passing every filter but the free-text search
+// (passesFilters() in store.js, the same rule applyFilters() draws by).
+// Search dims/hides within a layout rather than reshuffling it on every
+// keystroke; a course any other filter hides never reserves a row.
 export function nodesForLayout() {
-  return store.nodes.filter(n => {
-    if (!store.showStubs && n.stub) return false;
-    if (n.degreeLevel && !store.degree.has(n.degreeLevel)) return false;
-    if (!n.stub && !n.terms.includes(store.term)) return false;
-    const isNew = n.firstTerm === store.term;
-    const category = isNew ? "new" : n.seasonOnly ? "season" : "other";
-    if (!store.highlight.has(category)) return false;
-    return true;
-  });
+  return store.nodes.filter(passesFilters);
 }
 
 let measureCtx = null;
@@ -144,7 +134,7 @@ export function layoutStatic(layoutNodes) {
 }
 
 // Recompute column positions for the current filters and reframe the
-// camera. Called whenever term/level/external-prereqs changes — not on
+// camera. Called whenever a filter other than search changes — not on
 // search, which only dims/hides within the existing layout.
 export function relayout() {
   layoutStatic(nodesForLayout());

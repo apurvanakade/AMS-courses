@@ -53,6 +53,30 @@ export function termView(n, term) {
   return { label: n.id, col: levelDigit(n.id), degreeLevel: degreeBucket(n.level), levelText: n.level, combined: false };
 }
 
+// Statuses under which a section's free seats can't be registered for.
+const NO_OPEN_SEATS_STATUSES = new Set(["Canceled", "Closed", "Waitlist Only"]);
+
+// Whether one section can still be registered for: it has a free seat
+// ("7/10" = 7 of 10 free) and isn't canceled, closed, or waitlist-only (a
+// waitlist-only section can report a free seat that's held for its
+// waitlist). JHU blanks `status` once a term is over, so a past term goes
+// by its final seat count alone.
+export function sectionHasOpenSeats(s) {
+  if (NO_OPEN_SEATS_STATUSES.has(s.status)) return false;
+  return parseInt(s.seats_available, 10) > 0;
+}
+
+// Whether a course has a section with open seats in `term`, as seen from
+// `degree` ('Undergraduate' | 'Graduate'). A merged 4xy/6xy course's
+// sections belong to two numbers with separate seat counts: only the
+// 4xy sections count under Undergraduate, only the 6xy ones under Graduate.
+export function hasOpenSeats(n, term, degree) {
+  return (n.sections || []).some(s =>
+    s.term === term
+    && (!n.merged || (levelDigit(s.offering_code) === "6" ? "Graduate" : "Undergraduate") === degree)
+    && sectionHasOpenSeats(s));
+}
+
 // The earliest term (in our scraped window, Fall 2023 onward) a course
 // appears in — used to flag "first offered this term". Null for stubs
 // (no term data of their own).
