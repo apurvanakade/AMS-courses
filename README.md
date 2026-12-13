@@ -161,7 +161,7 @@ graph TD
     main["main.js<br/>Entry point — wires modules, fetches graph.json"]
     store["store.js<br/>Shared mutable app state + buildFromGraph(), setTerm(), passesFilters()"]
     render["render.js<br/>draw() — the only module touching the canvas ctx"]
-    theme["theme.js<br/>Reads CSS custom properties; theme-toggle button"]
+    theme["theme.js<br/>Reads CSS custom properties; sun/moon theme switch"]
     ribbon["ribbon.js<br/>Collapse/expand toggle for header + filters ribbon"]
     tooltip["tooltip.js<br/>Hover tooltip anchored to a course node"]
     camera["camera.js<br/>Pan/zoom/resize + pointer/wheel wiring"]

@@ -11,11 +11,26 @@ header {
 header h1 { font-size: 16px; margin: 0; font-weight: 600; }
 header #lastUpdated { margin: 0; color: var(--muted); font-size: 12.5px; }
 header .spacer { flex: 1; }
-#themeToggle, #fitBtn {
+#fitBtn {
   border: 1px solid var(--border-strong); background: var(--surface-1); color: var(--text-primary);
   border-radius: 6px; padding: 5px 10px; font-size: 12.5px; cursor: pointer;
 }
-#themeToggle:hover, #fitBtn:hover { background: var(--gridline); }
+#fitBtn:hover { background: var(--gridline); }
+/* Sun/moon switch: the knob sits over the icon of the active theme. */
+#themeToggle {
+  position: relative; display: inline-flex; align-items: center; justify-content: space-between;
+  width: 52px; height: 26px; padding: 0 6px; box-sizing: border-box; cursor: pointer;
+  border: 1px solid var(--border-strong); border-radius: 13px;
+  background: var(--surface-1); color: var(--muted);
+}
+#themeToggle:hover { background: var(--gridline); }
+#themeToggle .theme-icon { font-size: 14px; line-height: 1; position: relative; z-index: 1; }
+#themeToggle .theme-knob {
+  position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--border-strong); opacity: .55; transition: transform .15s;
+}
+#themeToggle[aria-checked="true"] .theme-knob { transform: translateX(26px); }
+#themeToggle[aria-checked="false"] .sun, #themeToggle[aria-checked="true"] .moon { color: var(--text-primary); }
 .search-wrap {
   position: relative; flex: 1 1 auto; min-width: 220px; max-width: 520px; align-self: center;
 }
