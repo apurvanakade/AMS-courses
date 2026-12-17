@@ -112,6 +112,8 @@ Many AMS courses are cross-listed as a 4xy undergraduate number and a 6xy gradua
 - **`db/courses.db`** (SQLite): the queryable source of truth.
   - Prerequisite logic is stored as a tree (`prereq_nodes`, via `parent_id`), not flattened, so `(A or B) and C` round-trips exactly.
   - `courses` and `prereq_nodes` are keyed by the collapsed course. `course_sections` instead keeps one row per section per term (`instructors`, `syllabus_url`, `max_seats`, `seats_available`, `waitlisted`, `status`, `meetings`, `building`), because one course can have many sections in a term, taught by different people.
+  - `course_sections.offering_code` is the code the section was scraped under; it differs from `code` only for a merged 4xy/6xy course, where it is the original 4xy or 6xy side.
+  - `course_terms` holds one `(code, term)` row per term a course is offered in; `metadata` is a key/value table holding `generated_at`.
   - `meetings` is JHU's human-readable schedule string (e.g. `"MWF 12:00PM - 12:50PM, T 9:00AM - 9:50AM"`, one comma-separated entry per meeting block), not the raw `DaysOfWeek`/`StartTime`/`EndTime` fields, which hold only a section's first block.
   - `building` is comma-separated in step with `meetings`. `ordered_building()` rebuilds it from the per-meeting `SectionDetails.Meetings` list (each entry carries its `Building`, in the order `Meetings` was built from). JHU's top-level `Building` field is not used: it is a deduped, alphabetically sorted set, out of step with `Meetings`.
 - **`docs/graph.json`**: a nodes/edges flattening of the same data, fetched directly by the visualizer. Each node's `sections` array mirrors `course_sections` and is rendered as a per-section table in the detail panel.
