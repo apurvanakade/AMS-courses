@@ -130,7 +130,7 @@ Many AMS courses are cross-listed as a 4xy undergraduate number and a 6xy gradua
 | `docs/css/loading.css` | the loading/error states shown over the canvas |
 | `docs/css/mobile-warning.css` | the one-time small-screen notice |
 | `docs/js/constants.js` | static lookup tables |
-| `docs/js/course-utils.js` | pure term / course-code / label-text helpers with no shared state: `termView()` (a course's per-term label, column, level), `hasOpenSeats()` (a course has a registrable section in a term), `registrationOpen()` (a term is open for registration), `computeDefaultTerm()`, `seatsLines()` |
+| `docs/js/course-utils.js` | pure term / course-code / label-text helpers with no shared state: `termView()` (a course's per-term label, column, level), `hasOpenSeats()` (a course has a registrable section in a term), `registrationOpen()` (a term is open for registration), `computeDefaultTerm()` (the default term: the latest loaded one), `seatsLines()` (a section's Seats cell) |
 | `docs/js/store.js` | the one shared mutable state object (loaded graph, camera, current filters, hover/selection/search focus) that every module reads and writes through; `buildFromGraph()` populates it from a fetched `graph.json`; `setTerm()` is the one way the selected term changes (it re-applies every course's `termView()`); `passesFilters()` is the one rule for which courses are shown (every filter but the free-text search), used by the layout and `applyFilters()` |
 | `docs/js/layout.js` | the static layered layout (see "Layout") |
 | `docs/js/camera.js` | pan/zoom/resize and the canvas pointer/wheel wiring |
